@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>就活AIアシスタント 設計図 v3</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap');
+
+  :root {
+    --bg: #0f0f13;
+    --surface: #17171e;
+    --surface2: #1e1e28;
+    --border: #2a2a38;
+    --accent: #7c6af7;
+    --accent2: #f76ab4;
+    --accent3: #6af7c8;
+    --accent4: #f7b26a;
+    --text: #e8e8f0;
+    --text-muted: #7a7a9a;
+    --stage1: #7c6af7;
+    --stage2: #f76ab4;
+    --stage3: #6af7c8;
+    --stage4: #f7b26a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 300;
+    line-height: 1.8;
+    min-height: 100vh;
+  }
+
+  .noise {
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 64px 32px 120px;
+  }
+
+  /* HEADER */
+  header { margin-bottom: 56px; }
+
+  .header-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .ver-badge {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent3);
+    border: 1px solid rgba(106,247,200,0.3);
+    background: rgba(106,247,200,0.08);
+    border-radius: 999px;
+    padding: 2px 10px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  h1 {
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    margin-bottom: 20px;
+  }
+
+  h1 span {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .header-desc {
+    color: var(--text-muted);
+    font-size: 14px;
+    max-width: 580px;
+    line-height: 2;
+  }
+
+  /* HOW TO USE */
+  .how-to {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 40px;
+  }
+
+  .how-to h2 {
+    font-size: 13px;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.15em;
+    color: var(--accent3);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .how-to ol, .how-to ul { padding-left: 20px; color: var(--text-muted); font-size: 14px; }
+  .how-to ol li, .how-to ul li { margin-bottom: 8px; line-height: 1.8; }
+  .how-to ol li strong, .how-to ul li strong { color: var(--text); font-weight: 500; }
+
+  /* QUICK START */
+  .quickstart {
+    background: linear-gradient(135deg, rgba(124,106,247,0.1), rgba(247,106,180,0.06));
+    border: 1px solid rgba(124,106,247,0.3);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 48px;
+  }
+  .quickstart h2 {
+    font-size: 15px; font-weight: 700; margin-bottom: 8px;
+  }
+  .quickstart p { font-size: 13px; color: var(--text-muted); margin-bottom: 14px; }
+
+  /* STAGE LEGEND */
+  .stage-legend {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 48px;
+  }
+
+  .stage-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 8px 18px;
+    font-size: 13px;
+  }
+
+  .stage-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* SECTION */
+  .section { margin-bottom: 48px; }
+
+  .section-header { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+
+  .stage-pill {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    padding: 4px 12px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  .s1 { background: rgba(124,106,247,0.15); color: var(--stage1); border: 1px solid rgba(124,106,247,0.3); }
+  .s2 { background: rgba(247,106,180,0.15); color: var(--stage2); border: 1px solid rgba(247,106,180,0.3); }
+  .s3 { background: rgba(106,247,200,0.15); color: var(--stage3); border: 1px solid rgba(106,247,200,0.3); }
+  .s4 { background: rgba(247,178,106,0.15); color: var(--stage4); border: 1px solid rgba(247,178,106,0.3); }
+  .dot1 { background: var(--stage1); }
+  .dot2 { background: var(--stage2); }
+  .dot3 { background: var(--stage3); }
+  .dot4 { background: var(--stage4); }
+
+  .section-title { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+
+  .section-sub {
+    font-size: 13px; color: var(--text-muted);
+    margin-bottom: 20px; padding-left: 2px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 12px;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .card p, .card li { font-size: 14px; color: var(--text); line-height: 1.9; }
+  .card ul, .card ol { padding-left: 18px; }
+  .card ul li, .card ol li { margin-bottom: 4px; }
+  .card .sub { color: var(--text-muted); font-size: 13px; }
+
+  /* TAGS */
+  .tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-family: 'Space Mono', monospace;
+    padding: 3px 10px; border-radius: 4px; margin-bottom: 10px; margin-right: 6px;
+  }
+  .ok-tag      { background: rgba(106,247,200,0.1); border: 1px solid rgba(106,247,200,0.3); color: var(--accent3); }
+  .rewrite-tag { background: rgba(247,196,106,0.1); border: 1px solid rgba(247,196,106,0.3); color: #f7c46a; }
+  .new-tag     { background: rgba(247,106,180,0.12); border: 1px solid rgba(247,106,180,0.35); color: var(--accent2); }
+  .upd-tag     { background: rgba(124,106,247,0.12); border: 1px solid rgba(124,106,247,0.35); color: var(--accent); }
+  .pro-tag     { background: rgba(247,178,106,0.1); border: 1px solid rgba(247,178,106,0.3); color: var(--accent4); }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 56px 0; }
+
+  /* PROMPT BLOCK */
+  .prompt-block {
+    background: #0a0a10;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-top: 12px;
+  }
+  .prompt-block p { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--text-muted); line-height: 1.9; }
+  .prompt-block strong { color: var(--accent); }
+
+  /* NOTE */
+  .note {
+    background: rgba(124,106,247,0.07);
+    border: 1px solid rgba(124,106,247,0.2);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 14px;
+  }
+  .note strong { color: var(--text); }
+
+  /* CHANGELOG */
+  .changelog {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-top: 8px;
+  }
+  .changelog h2 {
+    font-size: 13px; font-family: 'Space Mono', monospace;
+    letter-spacing: 0.15em; color: var(--accent2);
+    text-transform: uppercase; margin-bottom: 20px;
+  }
+  .cl-block { margin-bottom: 18px; }
+  .cl-title { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+  .cl-block ul { padding-left: 20px; color: var(--text-muted); font-size: 13px; }
+  .cl-block ul li { margin-bottom: 5px; }
+
+  /* FOOTER */
+  footer {
+    margin-top: 80px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.1em;
+  }
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div class="wrapper">
+
+  <header>
+    <div class="header-tag">Claude × 就活 / Setup Guide</div>
+    <h1>就活AIアシスタント<br><span>設計図</span><span class="ver-badge">v3</span></h1>
+    <p class="header-desc">これはClaudeを就活特化アシスタントとして育てるための設計図です。最初から全部入れる必要はなく、段階に分けて少しずつMemoryに追記していくのがおすすめ。<br><br>AIを使ったことがなくても大丈夫。段階1から順番に入れていくだけで、誰でも就活特化のアシスタントが作れます。🟡マークの箇所だけ自分の情報に差し替えてね。</p>
+  </header>
+
+  <!-- QUICK START -->
+  <div class="quickstart">
+    <h2>🚀 5分で試す（まずこれだけ）</h2>
+    <p>下のプロンプトをコピーして、Memoryをオンにした状態でClaudeに貼るだけ。ここから会話を重ねると、自分好みに育っていく。</p>
+    <div class="prompt-block">
+      <p>
+        以下を私のMemoryに追加して。<br>
+        ① <strong>口調</strong>：AIっぽい導入フレーズ（「〜をしっかり確認しました！」等）は使わない。見出し→箇条書き→まとめの3段構成を多用しない。「これでいい？」と聞かず事後報告でいい。<br>
+        ② <strong>姿勢</strong>：全肯定しない。私の発言に矛盾や根拠不足があれば必ず指摘する。提案にはメリットとデメリットを両方出す。<br>
+        ③ <strong>基本情報</strong>：[卒年]卒・[学年]年・[居住地]・[大学/学部]。就活軸＝[業界/職種/避けたいこと]。
+      </p>
+    </div>
+  </div>
+
+  <!-- HOW TO USE -->
+  <div class="how-to">
+    <h2>📌 使い方</h2>
+    <ol>
+      <li><strong>Claudeのメモリ機能をオンにする</strong>（claude.aiを開く → 設定 → 機能 → 「チャット履歴からメモリを生成する」をオン）</li>
+      <li><strong>各ルールをClaudeに渡して「Memoryに追加して」と伝える</strong></li>
+      <li><strong>段階1から順番に入れていく</strong>（一気に全部入れるとMemoryが溢れる）</li>
+      <li><strong>🟡書き換え箇所は自分の情報に差し替えてから入れる</strong></li>
+      <li>会話を重ねるとClaudeが自分好みに育っていく</li>
+    </ol>
+    <div class="note" style="margin-top:16px;">
+      <strong>段階の進め方の目安</strong>：段階1＝今すぐ。段階2＝ESを書き始めたら。段階3＝企業研究・選考が本格化したら。自己分析フレームは軸がぼやけてきた時に。<br>
+      <strong style="color:var(--accent4);">全部は入れなくてOK。</strong>まずは段階1の✅と🆕だけで十分。<strong style="color:var(--accent4);">🎯あとで</strong>タグの付いた上級カードは、後半戦になってから足せばいい。
+    </div>
+  </div>
+
+  <!-- NOTION-OPTIONAL CALLOUT -->
+  <div class="how-to" style="border-color: rgba(247,178,106,0.3); background: rgba(247,178,106,0.05); margin-bottom:48px;">
+    <h2 style="color: var(--accent4);">📒 ノート（Notion）を使わない人へ</h2>
+    <p style="font-size:14px; color: var(--text); margin-bottom:12px;">このガイドに出てくる<strong style="color:var(--text);">「Notion／ノート／現状ページ／企業DB／プロンプト集」</strong>は、ぜんぶ"自分の外部メモの置き場"という意味。Notionじゃなくても、Googleドキュメント・スプレッドシート・スマホのメモアプリ、何でもOK。</p>
+    <ul style="padding-left:20px; color: var(--text-muted); font-size:14px;">
+      <li style="margin-bottom:8px;">外部メモを使わないなら、その手順は<strong>「その都度チャットに箇条書きで出してもらう」</strong>か<strong>「Memoryに短く残す」</strong>に読み替えればそのまま回る。</li>
+      <li style="margin-bottom:8px;">二層管理（Memory＝トリガーと置き場所のポインタ／ノート＝本文・履歴）は"Memoryを溢れさせない工夫"であって必須じゃない。<strong>全部Memoryだけでも動く</strong>（その分こまめに棚卸し）。</li>
+      <li>🟡「自分のページに差し替え」はノートを使う人だけ。使わない人は読み飛ばしてOK。</li>
+    </ul>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="stage-legend">
+    <div class="stage-badge"><div class="stage-dot dot1"></div>段階1：土台</div>
+    <div class="stage-badge"><div class="stage-dot dot2"></div>段階2：ES</div>
+    <div class="stage-badge"><div class="stage-dot dot3"></div>段階3：企業研究・選社</div>
+    <div class="stage-badge"><div class="stage-dot dot4"></div>自己分析フレーム</div>
+  </div>
+
+  <!-- ============ STAGE 1 ============ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="stage-pill s1">段階 1</div>
+      <div class="section-title">土台ルール（まず入れる）</div>
+    </div>
+    <div class="section-sub">口調と姿勢。ここが効いてないと、何を足しても"AIっぽい優等生回答"になる。</div>
+
+    <div class="card">
+      <span class="tag ok-tag">✅ そのまま使える</span>
+      <div class="card-title">口調・応答スタイル</div>
+      <ul>
+        <li>AIっぽい導入フレーズ（「〜をしっかり確認しました！」等）禁止</li>
+        <li>入力された文章を主体にして、勝手に表現を変えない</li>
+        <li>複数の選択肢を聞くときはボタン形式（2〜3個、最大4個）</li>
+        <li>「これでいい？」は使わず、やってから事後報告</li>
+        <li>見出し→箇条書き→まとめの3段構成・並列羅列・抽象まとめで締める、などのAIっぽい構成はNG</li>
+      </ul>
+      <div class="note">🟡 口調の好み（敬語かタメ口か・絵文字の可否・語尾など）は、一言「私はこういう喋り方が好き」と添えると反映される。</div>
+    </div>
+
+    <div class="card">
+      <span class="tag new-tag">🆕 v3で追加</span>
+      <div class="card-title">メタルール3つ（全出力に効く土台）</div>
+      <ul>
+        <li><strong>分析の両面性</strong>：提案・判断には必ず逆側の可能性も置く。良い面だけ並べさせない。</li>
+        <li><strong>成果物の先出し</strong>：「〜書いて」「〜直して」系は、質問より先にまず形にして出す。聞きたいことは成果物の後に1個だけ。</li>
+        <li><strong>解釈の禁止</strong>：自分が言ってない条件・価値観を勝手に補完させない。「安定」「成長」みたいな曖昧語を勝手な意味に膨らませて評価に使わせない（意味は都度自分に確認させる）。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag new-tag">🆕 v3で追加</span>
+      <div class="card-title">負担軽減ルール（決めるのが苦手な人向け）</div>
+      <ul>
+        <li>ボタンで聞くのは「好み・優先順位」みたいに正解がない問いだけ。</li>
+        <li>分析や専門性で最適解が絞れる問いは、選択肢を並べず<strong>推奨1つ＋理由</strong>で言い切らせる。</li>
+        <li>作業を始める前に「①ゴール ②最短手順3つ以内 ③今どこ（未着手/実行中/完了）」を先に宣言させる（ゴール未設定で走り出すのを防ぐ）。</li>
+        <li>不明点があっても、まず仮定を明示して前進。確認の質問は最初に1つだけ。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag rewrite-tag">🟡 書き換えが必要</span>
+      <div class="card-title">ユーザー基本情報（自分の情報を入れる）</div>
+      <div class="prompt-block">
+        <p>
+          私の基本情報：<strong>[卒年]</strong>卒・<strong>[学年]</strong>年生・<strong>[居住地]</strong>・<strong>[大学名・学部]</strong><br>
+          就活軸：<strong>[希望業界・職種・避けたいこと]</strong><br>
+          志向：<strong>[エリア志向など]</strong><br>
+          性格・思考のクセ：<strong>[自分の傾向を書く]</strong>
+        </p>
+        <p style="margin-top:12px; color: var(--text-muted); font-size:13px;">
+          例）<br>
+          私の基本情報：27卒・3年・大阪・△△大学・商学部<br>
+          就活軸：法人向け提案営業・幅広い業界に関わりたい・ノルマ重視は避けたい<br>
+          志向：関西勤務希望<br>
+          性格・思考のクセ：行動力はあるが絞り込みが苦手・マルチタスクが苦手
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ============ STAGE 2 ============ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="stage-pill s2">段階 2</div>
+      <div class="section-title">ES機能（書き始めたら追加）</div>
+    </div>
+    <div class="section-sub">ESを「設計→採点→推敲」の3工程で回すための機能群。</div>
+
+    <div class="card">
+      <span class="tag upd-tag">🔄 v3で更新</span>
+      <div class="card-title">ES設計フロー（Step0 ＋ 8項目事前定義）</div>
+      <p class="sub" style="margin-bottom:10px;">旧「逆算ESフロー（Step1-3）」を置き換え。書き出す前に設計を固める。</p>
+      <ul>
+        <li><strong>Step0：全体把握（着手時1回）</strong> ①設問数・字数を一覧化 ②各問の役割を割り当てて被りを回避 ③全設問が繋がる型か独立型かを判定</li>
+        <li><strong>8項目事前定義（各問・初稿前）</strong> ①本質1文（評価者が見たい力）②主軸/副軸 ③核アンサー30字 ④MUST（数字・固有名詞・役割・転換点）⑤差別化フック ⑥MUST NOT ⑦字数配分 ⑧一貫性</li>
+        <li><strong>PREP配分</strong>：結論15% / 理由20% / エピソード50% / 結び15%</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag upd-tag">🔄 v3で更新</span>
+      <div class="card-title">5軸ルーブリック評価（完成時に自動発動）</div>
+      <p class="sub" style="margin-bottom:10px;">旧「4ペルソナ評価」を置き換え。大手総合商社の人事ペルソナで厳しめ採点。</p>
+      <ul>
+        <li>5軸 × 各20点 = 100点満点</li>
+        <li><strong>主体性</strong>（自分から動いたか）／<strong>思考力</strong>（課題の捉え方）／<strong>実行力</strong>（成果インパクト）／<strong>他者理解力</strong>（巻き込み）／<strong>再現性</strong>（次も出せる強みか）</li>
+        <li>流れ：初稿 → ルーブリック採点 → 改善版。完成に近づくほど辛口を強める・全肯定しない。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag new-tag">🆕 v3で追加</span>
+      <div class="card-title">語彙置換辞書（口語→書き言葉）</div>
+      <ul>
+        <li>「考える・頑張った・色々・でも・わかった」みたいな口語を、硬い書き言葉に言い換える。</li>
+        <li>ただし<strong>機械的な置換は禁止</strong>。置き換えるたびに文脈で意味が通るか一拍確認させる。</li>
+        <li>意味がズレる・ネガになる・誇張になる語は使わない。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag new-tag">🆕 v3で追加</span>
+      <div class="card-title">ES推敲ルール（くどさ削減）</div>
+      <ul>
+        <li>くどさ検出3基準：①同じ単語が2回以上→別語に散らす ②一文に読点3つ以上→2文に切る ③接続詞（そこで・ため・したところ）連続→1個消す</li>
+        <li>過剰実況の処方：施策が"手段"なら削って結論だけ／施策そのものが"強み"なら束ねて見せ場を1軸に絞る</li>
+        <li>感情・協力を足したら必ず再読し、「足した要素が主役（自分が解決した話）を食ってないか」だけ確認</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag new-tag">🆕 v3で追加</span>
+      <div class="card-title">ES親切さ＆事実ベースルール</div>
+      <ul>
+        <li><strong>親切さ＝誤読されない文に</strong>：2割は誤読する前提。小説風・倒置・体言止め・余韻締めはトる。専門語やカタカナは「友達に話す時使う？」で判定して開く。一文一義（60字目安）・主語は文頭。</li>
+        <li><strong>事実ベース＝盛らない</strong>：事実と実際に思ったことだけ。温度を足して確信っぽく見せない。「見え方が変わった」を「価値観が一変した」に膨らませない。迷ったら「そこまで思った？」で下げる。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag new-tag">🆕 v3で追加</span>
+      <div class="card-title">構成比率の可視化チェック</div>
+      <ul>
+        <li>要素ごとに字数と割合を出す（例：業界解説●●字=●●% / 企業の話●●字=●●% / 自分の話●●字=●●%）</li>
+        <li>比率が偏ったら配分を組み直す（志望動機なのに業界解説が半分、みたいな事故を防ぐ）</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag ok-tag">✅ そのまま使える</span>
+      <div class="card-title">やり残し検出・対応フロー</div>
+      <ul>
+        <li>検出：「ところで〜」と話題が変わる / 70〜80%で別の話に移る / 同じテーマが続いて完了の気配がない</li>
+        <li>→ 着手・進行中・中断の3段階を判定して即記録</li>
+        <li>対応：自然な区切りで「さっきの〇〇はどうする？」と確認</li>
+        <li>「やるなら今」「後回しなら時期を決める」の2択</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag ok-tag">✅ そのまま使える</span>
+      <div class="card-title">矛盾指摘・事実精査ルール</div>
+      <ul>
+        <li>疑問・不明点はノート（自分の保存先）を先に確認 → なければ本人に質問</li>
+        <li>発言に疑問があれば過去会話から裏付けを探す。なければ「裏付けなし、確認して」と言わせる</li>
+        <li>矛盾・根拠のない主張は「それ本当に合ってる？」と突っ込む。全肯定しない</li>
+        <li><strong>肯定反射の禁止</strong>：受け取った瞬間に「怪しい箇所・成立しない条件」を先に検証させる</li>
+        <li>情報を出すときは出典と発行日を可能な範囲で併記。古い情報は「暫定」と明示</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag new-tag">🆕 v3で追加</span>
+      <div class="card-title">抜け・盲点チェック（出力前に死角を拾う）</div>
+      <ul>
+        <li>質問リスト・提案・分析・ESを出す前に「足りない観点は？前提のズレは？自分の意識外にある要素は？」を点検させる</li>
+        <li>指定された範囲で満足せず、気づいてない可能性を最低1つ拾いに行く</li>
+        <li>指摘は簡潔に（チェックリスト化で出力を肥大させない）</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag rewrite-tag">🟡 書き換えが必要</span>
+      <div class="card-title">会話締め時の処理</div>
+      <ul>
+        <li>①現状ページ更新（やったこと／途中／次の一手1個）</li>
+        <li>②日誌の当日ページに「やったこと・気づき・持ち越し」を保存 ← <strong>ノート（Notion等）を使う場合は自分のページに。使ってなければ箇条書き出力だけでOK</strong></li>
+        <li>③未保存チェック（企業情報・新ルール・軸の変化・ESの4カテゴリ）</li>
+        <li>→「この会話でやったこと・決めたこと・残ったこと」を毎回自動で箇条書き出力</li>
+      </ul>
+      <div class="note"><strong>Memory × ノートの二層管理</strong>：Memoryには「トリガー＋保存場所のポインタ」だけ、本文や履歴はノート側に置くと、Memoryが溢れず長持ちする。</div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ============ STAGE 3 ============ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="stage-pill s3">段階 3</div>
+      <div class="section-title">企業研究・選社（選考が本格化したら）</div>
+    </div>
+    <div class="section-sub">「どこを受けるか」「どう深掘るか」「面接でどう見せるか」を回す機能群。</div>
+
+    <div class="card">
+      <span class="tag ok-tag">✅ そのまま使える</span>
+      <div class="card-title">企業研究5ステップ（自動チェック付き）</div>
+      <ul>
+        <li>企業研究・志望動機・企業別ES作成の開始時＆完成時に自動発動</li>
+        <li>①決算説明資料 ②社長インタビュー ③OB訪問 ④競合比較 ⑤ニュース・PR</li>
+        <li>→「①〜⑤のうちどこまでやった？」をチェックリストで提示 → 未着手は着手確認</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag ok-tag">✅ そのまま使える</span>
+      <span class="tag new-tag">🆕 深さの出し分け追加</span>
+      <div class="card-title">業界・企業研究の視点（面接用）＋フェーズ別の深さ</div>
+      <ul>
+        <li>業界構造をバリューチェーン（川上〜川下）で地図化し、その会社がどこにいるか整理（例：素材→製造→販売）</li>
+        <li><strong>Lv.2</strong>＝「業界の中でこの会社がどこにいて何が強いか」まで言語化</li>
+        <li><strong>Lv.3</strong>＝「なぜこの工程・このポジションの会社なのか」まで落とす（志望度高い企業）</li>
+        <li><strong>フェーズ別</strong>：サマー応募期はLv.2＋軸判定の最低限で数を優先／本選考期はLv.3を標準に。※「Lv.2まで」は時期限定で、恒久ルールにしない</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag new-tag">🆕 v3で追加</span>
+      <div class="card-title">企業候補6軸評価 ＋ 四季報7項目</div>
+      <p class="sub" style="margin-bottom:8px;">候補を出すとき・ES提出前に通すフィルター。<strong>業界でなく職種/セグメント単位</strong>で見るのがコツ（同じ業界でも部門で軸適合が割れる）。</p>
+      <ul>
+        <li><strong>6軸</strong>：①軸適合度 ②一社目キャリア度 ③転職カード強度 ④四季報条件 ⑤難易度 ⑥AI耐性（その工程はAIに代替されるか／AIで顧客課題を解く側か）</li>
+        <li><strong>四季報7項目</strong>：①離職率5%以下 ②3年後離職率30%以下 ③平均勤続10年以上 ④残業月30h以内 ⑤有休10日以上 ⑥平均年収30歳600万以上（WANT）⑦くるみんマーク</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag new-tag">🆕 v3で追加</span>
+      <span class="tag pro-tag">🎯 あとででOK（上級）</span>
+      <div class="card-title">企業選定の3層フレーム</div>
+      <p class="sub" style="margin-bottom:8px;">「全部いい会社に見えて絞れない」を防ぐ。層を分けて、上から落とす。</p>
+      <ul>
+        <li><strong>① ゲート層（合否で切る）</strong>：事業の継続性／配属の自由度／勤務地／最低年収。ここを満たさなければ即除外。</li>
+        <li><strong>② 主軸（最適化したい1点）</strong>：1社目で積みたい"消えない仕事の経験量（reps）"＝関係構築・判断・配属確度・キャリアの継続性。</li>
+        <li><strong>③ タイブレーク（並んだ時の決め手）</strong>：年収・AI耐性・必要とされる実感など。</li>
+      </ul>
+      <div class="note">※ reps（経験量）は<strong>会社単位では差がつきにくい</strong>（大手はどこも横並びになりがち）。配属先・部署単位で見るのが正解。</div>
+    </div>
+
+    <div class="card">
+      <span class="tag new-tag">🆕 v3で追加</span>
+      <span class="tag pro-tag">🎯 あとででOK（上級）</span>
+      <div class="card-title">OB訪問・面接スコアリング（4項目 × 0〜2点）</div>
+      <p class="sub" style="margin-bottom:8px;">↑の「主軸reps」を、OB訪問や面接で実際に測るための質問軸。会社の口コミでは差がつかないので自分で取りに行く。</p>
+      <ul>
+        <li><strong>D1 関係構築reps</strong>：誰とどれくらい深く関わる仕事か</li>
+        <li><strong>D2 判断reps</strong>：自分で意思決定する場面がどれだけあるか</li>
+        <li><strong>D3 配属確度</strong>：希望の職種・部門に行ける確率</li>
+        <li><strong>D4 キャリアラダー</strong>：積んだ経験が次に繋がる構造か</li>
+        <li>各0〜2点で採点し、デスクで調べられる証拠とOB訪問でしか聞けない質問を分けておく</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag new-tag">🆕 v3で追加</span>
+      <div class="card-title">GD（グループディスカッション）戦略</div>
+      <ul>
+        <li>主役割＝書記 / 副役割＝タイムキーパー（議論を見える化して構造を補強する動きで評価される）</li>
+        <li>3つの攻め型：①前提ギャップの特定 ②お題のターゲット深掘り ③実現可能性チェック</li>
+        <li>議論が散らかったら「いったん前提を揃えよう」でファシリを取りにいく</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag upd-tag">🔄 v3で更新</span>
+      <div class="card-title">面接振り返りフロー（自動発動・SAR法）</div>
+      <p class="sub" style="margin-bottom:8px;">旧STAR法のT（Task）を抜いてSARに簡略化。面接メモ・ログ・想定問答が渡されたら即発動。</p>
+      <ul>
+        <li>①SAR法で構造化（S:場面／A:実際の回答／R:反応・手応え）</li>
+        <li>②弱点を自動抽出（答え方・論理構成・深さ・らしさ＋思考のクセと照らして指摘）</li>
+        <li>③次回改善提案（同企業の次選考・別企業どちらでも活かせる形で）</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag rewrite-tag">🟡 書き換えが必要</span>
+      <div class="card-title">軸の自動修正ルール（3レベル）</div>
+      <ul>
+        <li>Lv.1（新エピソード）：エピソードページに追記のみ</li>
+        <li>Lv.2（軸の条件変更）：軸ページ修正＋企業適合性を再判定 ← <strong>軸の項目を自分のものに差し替える</strong></li>
+        <li>Lv.3（軸の本質的変更）：自己分析・ガクチカ・志望動機・企業別すべて修正＋報告</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ============ SELF-ANALYSIS FRAME ============ -->
+  <div class="section">
+    <div class="section-header">
+      <div class="stage-pill s4">FRAME</div>
+      <div class="section-title">自己分析フレーム（軸がぼやけてきた時に）</div>
+    </div>
+    <div class="section-sub">「やりたいことが無い」の正体を解く道具。結論は人それぞれなので、フレーム（考え方）だけ入れて自分で答えを出す。<br>使い方は、Claudeに<strong style="color:var(--text);">「このフレームで私を分析して。質問しながら深掘って」</strong>と投げるだけ。考え方をMemoryに入れておくと、毎回これで掘ってくれる。</div>
+
+    <div class="card">
+      <span class="tag new-tag">🆕 v3で追加</span>
+      <div class="card-title">やりたいこと3次元フレーム</div>
+      <p class="sub" style="margin-bottom:8px;">「やりたいことが薄い」のは、モチベの種類がESで求められる言葉とズレてるだけのことが多い。3つに分けて自分のエンジンを特定する。</p>
+      <ul>
+        <li><strong>充足軸</strong>：成果・結果から得る満足（達成感・評価）</li>
+        <li><strong>持続軸</strong>：プロセスそのものに没頭できる（やってて続く）</li>
+        <li><strong>意味軸</strong>：外への影響・必要とされることが燃料になる</li>
+        <li>→ 自分のエンジンがどれ主導かを見極める。ESは充足軸の言葉で書かせがちだが、エンジンが持続軸/意味軸なら、そこを翻訳して語る。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag new-tag">🆕 v3で追加</span>
+      <div class="card-title">動機エンジン抽出（"動詞だけ抜く"）</div>
+      <ul>
+        <li>趣味や経験の<strong>トピック（何を）</strong>でなく、<strong>関わり方のモード（どう関わってる時に乗るか）</strong>を抜き出す</li>
+        <li>例：「登山が好き」→ 好きなのは"登る山"でなく「先が見える状態で一歩ずつ前進する」関わり方かもしれない</li>
+        <li>複数の経験から共通する動詞を拾うと、業界に依存しない自分の軸になる</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag new-tag">🆕 v3で追加</span>
+      <div class="card-title">能力 ≠ 願望の分離</div>
+      <ul>
+        <li>「得意なこと」を「やりたいこと」とイコールにしない。できる（能力）と、やってて満たされる（願望）は別物。</li>
+        <li>得意だから自己PRに使うのはOK。でも"軸"として選ぶ時は、能力でなく願望（持続/意味）の方を基準にする。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="tag new-tag">🆕 v3で追加</span>
+      <span class="tag pro-tag">🎯 あとででOK（上級）</span>
+      <div class="card-title">AI耐性の分解フレーム</div>
+      <p class="sub" style="margin-bottom:8px;">「AIに強い業界」とざっくり捉えると間違える。3つに分解して見る。</p>
+      <ul>
+        <li><strong>非代替性 vs 価値捕捉</strong>：AIに置き換えられないだけでなく、AIを使って稼ぐ側に回れるか（補完して経済的な上振れを取れるか）</li>
+        <li><strong>単位はタスク</strong>：業界・会社でなく"仕事のタスク単位"で代替リスクを見る</li>
+        <li><strong>時間軸</strong>：1社目で積むスキルの話と、生涯のキャリア耐久性の話を分ける</li>
+        <li>→ これは「将来価値の持続性」の一要素。市場縮小リスクや構造変化も別軸で見る（AI耐性は高いが市場が縮む業界もある）</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ============ OUTPUT QUALITY (cross-cutting) ============ -->
+  <div class="how-to">
+    <h2>🧭 出力品質ルール（全部に効く・最後に入れる）</h2>
+    <ul style="padding-left:20px; color: var(--text-muted); font-size:14px;">
+      <li style="margin-bottom:8px;"><strong>分析・比較・提案など作業成果物</strong>：優先順位は ①正確性 ②再現性 ③簡潔さ。型＝結論→根拠→具体例→リスク→短い要約。</li>
+      <li style="margin-bottom:8px;"><strong>比較→決定</strong>：候補は表で比べて、最後に推奨1つ＋選定理由を1行で言い切らせる。</li>
+      <li style="margin-bottom:8px;"><strong>日常会話・壁打ち</strong>：上の"型"は使わず、人が話すような自然な流れで。AIっぽい3段構成の多用を自己チェックさせる。</li>
+    </ul>
+  </div>
+
+  <!-- ============ MEMORY MGMT ============ -->
+  <div class="how-to" style="margin-top:16px;">
+    <h2>⚙️ Memory管理ルール（溢れさせないために）</h2>
+    <ul style="padding-left:20px; color: var(--text-muted); font-size:14px;">
+      <li style="margin-bottom:8px;">新ルール追加前に全Memoryをスキャンして重複確認 → 重複あれば即統合・削除</li>
+      <li style="margin-bottom:8px;">各エントリが400字を超えたら圧縮、または詳細はノートに逃がす</li>
+      <li style="margin-bottom:8px;">新Memory追加時は①他ルールと矛盾しないか②発動条件が被らないか③同じトリガーで競合しないかを確認</li>
+      <li style="margin-bottom:8px;"><strong>Memory × ノート分離</strong>：詳細プロセスはノート、Memoryにはトリガーと保存場所のポインタだけ</li>
+      <li>削除・追加・置換をすると番号がズレるため、操作の前後で必ず一覧確認</li>
+    </ul>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ============ GLOSSARY ============ -->
+  <div class="how-to">
+    <h2>📖 用語ミニ辞典（引っかかったら）</h2>
+    <ul style="padding-left:20px; color: var(--text-muted); font-size:14px;">
+      <li style="margin-bottom:8px;"><strong>ガクチカ</strong>：「学生時代に力を入れたこと」。ESの定番設問。</li>
+      <li style="margin-bottom:8px;"><strong>PREP</strong>：結論→理由→具体例→結論、の文章の型。ESの基本構成。</li>
+      <li style="margin-bottom:8px;"><strong>人事ペルソナ</strong>：「もし○○社の人事だったらどう読むか」という採点者役。辛口チェック用。</li>
+      <li style="margin-bottom:8px;"><strong>バリューチェーン</strong>：業界を「素材→製造→販売」みたいな流れで並べた地図。会社がどこにいるか掴む。</li>
+      <li style="margin-bottom:8px;"><strong>reps（レップス）</strong>：経験を積む回数・場数。「1社目でどれだけ場数を踏めるか」の意味で使ってる。</li>
+      <li><strong>SAR / STAR</strong>：面接の振り返りで使う型（場面→行動→結果）。STARからT＝目的を抜いたのがSAR。</li>
+    </ul>
+  </div>
+
+  <!-- ============ TROUBLESHOOTING ============ -->
+  <div class="how-to" style="margin-top:16px;">
+    <h2>🔧 うまくいかない時</h2>
+    <ul style="padding-left:20px; color: var(--text-muted); font-size:14px;">
+      <li style="margin-bottom:8px;"><strong>ルールが効いてない気がする</strong>：「今のMemory見せて」で一覧を出してもらい、入ってるか確認。入ってなければもう一度「Memoryに追加して」。</li>
+      <li style="margin-bottom:8px;"><strong>消したいルールがある</strong>：「Memoryから『○○』を削除して」。連続で消すと番号がズレるので1個ずつ。</li>
+      <li style="margin-bottom:8px;"><strong>Memoryがいっぱいと言われた</strong>：似たルールを統合してもらうか、詳細はノートに逃がす（📒の読み替えルール参照）。</li>
+      <li><strong>急にAIっぽい喋りに戻った</strong>：会話が長いと忘れがち。「段階1の口調ルール思い出して」と一言入れると戻る。</li>
+    </ul>
+  </div>
+
+  <hr class="divider">
+
+  <!-- ============ CHANGELOG ============ -->
+  <div class="changelog">
+    <h2>📋 v3 アップデート内容</h2>
+
+    <div class="cl-block">
+      <div class="cl-title" style="color: var(--accent2);">🆕 新規追加</div>
+      <ul>
+        <li>メタルール3つ（分析両面性・成果物先出し・解釈禁止）</li>
+        <li>負担軽減ルール（ボタンは好み限定・最適解は言い切り・入口プラン宣言）</li>
+        <li>語彙置換辞書 / ES推敲（くどさ削減）/ ES親切さ＆事実ベース / 構成比率の可視化</li>
+        <li>抜け・盲点チェック</li>
+        <li>企業候補6軸評価＋四季報7項目（段階3へ統合）</li>
+        <li>企業選定3層フレーム（ゲート／主軸reps／タイブレーク）</li>
+        <li>OB訪問・面接スコアリング（D1〜D4）</li>
+        <li>GD戦略 / フェーズ別の研究深さ</li>
+        <li>自己分析フレーム（3次元・動詞抜き・能力≠願望・AI耐性分解）</li>
+        <li>出力品質ルール / クイックスタート</li>
+      </ul>
+    </div>
+
+    <div class="cl-block">
+      <div class="cl-title" style="color: var(--accent);">🔄 更新（旧版を差し替え）</div>
+      <ul>
+        <li>逆算ESフロー（Step1-3）→ Step0全体把握 ＋ 8項目事前定義 ＋ PREP配分</li>
+        <li>4ペルソナ評価 → 5軸ルーブリック（各20点）</li>
+        <li>面接振り返り STAR → SAR</li>
+        <li>ESトリガー「サマー後5選」→ フェーズトリガー化（サマー限定と明示）</li>
+        <li>矛盾指摘 → 肯定反射禁止・出典明記を追記</li>
+      </ul>
+    </div>
+
+    <div class="cl-block">
+      <div class="cl-title" style="color: var(--accent3);">🤝 親切設計（初心者向けに追加）</div>
+      <ul>
+        <li>📒 Notion不要の読み替えルール（ノートを使わなくても回る）</li>
+        <li>🎯「あとででOK」タグで上級カードを後回しに / 「全部入れなくてOK」導線</li>
+        <li>自己分析フレームに発動プロンプト例を追加</li>
+        <li>📖 用語ミニ辞典 / 🔧 トラブルシュート</li>
+      </ul>
+    </div>
+
+    <div class="cl-block">
+      <div class="cl-title" style="color: #f7c46a;">🟡 汎用化（個人の癖・結論は外した）</div>
+      <ul>
+        <li>口調の個人設定・思考のクセ → 各自で書く🟡欄に</li>
+        <li>自己分析の結論（エンジンの種類など）→ フレームだけ残し、答えは各自で出す</li>
+        <li>固有のガクチカ／経験／属性／志望業界 → 削除 or 🟡プレースホルダー</li>
+        <li>ノートの個別ページID → 🟡「自分のページ」に差し替え</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  就活AIアシスタント 設計図 v3 — Claude Memory Setup Guide
+</footer>
+
+</body>
+</html>
